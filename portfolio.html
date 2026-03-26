@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Syed S. Mashaam — Embedded Systems Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:        #0A0F1A;
+    --surface:   #0F1828;
+    --card:      #141E2E;
+    --border:    #1E2D42;
+    --accent:    #00D4FF;
+    --accent2:   #FF6B35;
+    --green:     #00FF9F;
+    --text:      #E2EAF4;
+    --muted:     #6B8299;
+    --mono:      'Space Mono', monospace;
+    --sans:      'DM Sans', sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── Noise Overlay ─────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .4;
+  }
+
+  /* ─── Glowing grid ──────────────── */
+  .grid-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* ─── Nav ───────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,15,26,.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-brand {
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    letter-spacing: .05em;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    text-decoration: none; letter-spacing: .08em; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ─── Sections ──────────────────── */
+  section { position: relative; z-index: 1; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+
+  /* ─── Hero ──────────────────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding-top: 80px;
+  }
+  .hero-inner {
+    display: grid; grid-template-columns: 1fr 420px; gap: 80px; align-items: center;
+  }
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2);
+    border-radius: 3px; padding: 5px 12px; letter-spacing: .1em;
+    margin-bottom: 24px;
+  }
+  .tag::before { content: '//'; opacity: .5; }
+  h1 {
+    font-family: var(--sans); font-size: clamp(40px, 5vw, 62px);
+    font-weight: 700; line-height: 1.1; letter-spacing: -.02em;
+    margin-bottom: 20px;
+  }
+  h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 17px; color: var(--muted); max-width: 480px;
+    line-height: 1.8; margin-bottom: 36px;
+  }
+  .hero-sub strong { color: var(--text); }
+  .btn-group { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+    padding: 12px 24px; border-radius: 4px; text-decoration: none;
+    transition: all .25s; cursor: pointer; border: none;
+  }
+  .btn-primary {
+    background: var(--accent); color: var(--bg); font-weight: 700;
+  }
+  .btn-primary:hover { background: #33DEFF; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,.3); }
+  .btn-outline {
+    background: transparent; color: var(--accent);
+    border: 1px solid rgba(0,212,255,.4);
+  }
+  .btn-outline:hover { background: rgba(0,212,255,.08); transform: translateY(-2px); }
+
+  /* Terminal card */
+  .terminal {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0,0,0,.5);
+  }
+  .terminal-bar {
+    background: var(--surface); padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .dot-r { background: #FF5F57; }
+  .dot-y { background: #FEBC2E; }
+  .dot-g { background: #28C840; }
+  .terminal-title {
+    margin-left: 8px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .terminal-body { padding: 24px; font-family: var(--mono); font-size: 12px; line-height: 2; }
+  .t-prompt { color: var(--green); }
+  .t-cmd   { color: var(--text); }
+  .t-out   { color: var(--muted); }
+  .t-key   { color: var(--accent); }
+  .t-val   { color: var(--accent2); }
+  .t-blink { display: inline-block; width: 8px; height: 14px; background: var(--green); animation: blink 1s step-end infinite; vertical-align: middle; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ─── Stats bar ─────────────────── */
+  .stats-bar {
+    padding: 40px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+  }
+  .stat-item {
+    text-align: center; padding: 20px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: var(--mono); font-size: 36px; font-weight: 700;
+    color: var(--accent); line-height: 1;
+    display: block; margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+
+  /* ─── Section titles ─────────────── */
+  .section-head { margin-bottom: 56px; }
+  .section-label {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .15em; text-transform: uppercase; margin-bottom: 12px;
+    display: block;
+  }
+  h2 {
+    font-size: clamp(28px, 4vw, 40px); font-weight: 700;
+    letter-spacing: -.02em; line-height: 1.2;
+  }
+  .h2-muted { color: var(--muted); font-weight: 300; }
+
+  /* ─── Projects ──────────────────── */
+  #projects { padding: 100px 0; }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;
+  }
+  .project-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 32px;
+    transition: all .3s; position: relative; overflow: hidden;
+  }
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .3s;
+  }
+  .project-card:hover { border-color: rgba(0,212,255,.3); transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+  .project-card:hover::before { transform: scaleX(1); }
+  .project-card.featured {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #101B2D 0%, #0D1720 100%);
+  }
+  .project-card.featured::before { transform: scaleX(1); }
+  .card-badge {
+    display: inline-block; font-family: var(--mono); font-size: 10px;
+    color: var(--accent2); background: rgba(255,107,53,.1);
+    border: 1px solid rgba(255,107,53,.25); border-radius: 3px;
+    padding: 3px 10px; letter-spacing: .1em; text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .card-badge.live { color: var(--green); background: rgba(0,255,159,.1); border-color: rgba(0,255,159,.25); }
+  .card-icon {
+    font-size: 32px; margin-bottom: 14px; display: block;
+  }
+  h3 {
+    font-size: 20px; font-weight: 700; margin-bottom: 10px;
+    letter-spacing: -.01em;
+  }
+  .card-desc { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 20px; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tech-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: rgba(255,255,255,.04); border: 1px solid var(--border);
+    border-radius: 3px; padding: 3px 10px;
+  }
+  .featured-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  .feat-detail {
+    font-family: var(--mono); font-size: 12px; line-height: 2;
+    margin-top: 16px; color: var(--muted);
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 16px;
+  }
+  .feat-line { display: flex; gap: 8px; }
+  .feat-key { color: var(--accent); min-width: 80px; }
+  .feat-val { color: var(--text); }
+
+  /* ─── Skills ────────────────────── */
+  #skills { padding: 100px 0; background: var(--surface); }
+  .skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .skill-group { margin-bottom: 36px; }
+  .skill-group-title {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--border);
+  }
+  .skill-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .skill-name { font-size: 13px; width: 140px; flex-shrink: 0; color: var(--text); }
+  .skill-bar-bg {
+    flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .skill-bar-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: fillBar .8s ease both;
+  }
+  @keyframes fillBar { from { width: 0 !important; } }
+  .skill-pct { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; text-align: right; }
+
+  /* ─── Experience ────────────────── */
+  #experience { padding: 100px 0; }
+  .timeline { position: relative; padding-left: 40px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 8px; top: 6px; bottom: 0;
+    width: 2px; background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+  .tl-item { position: relative; margin-bottom: 56px; }
+  .tl-dot {
+    position: absolute; left: -36px; top: 6px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .tl-date {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .1em; margin-bottom: 6px;
+  }
+  .tl-role { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .tl-company { font-size: 14px; color: var(--muted); margin-bottom: 16px; }
+  .tl-clients {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  }
+  .client-tag {
+    font-family: var(--mono); font-size: 11px; color: var(--accent2);
+    background: rgba(255,107,53,.08); border: 1px solid rgba(255,107,53,.2);
+    border-radius: 3px; padding: 3px 10px;
+  }
+  .tl-points { list-style: none; }
+  .tl-points li {
+    font-size: 14px; color: var(--muted); padding: 5px 0 5px 20px;
+    position: relative; line-height: 1.7;
+  }
+  .tl-points li::before {
+    content: '▸'; position: absolute; left: 0; color: var(--accent); font-size: 10px; top: 7px;
+  }
+  .tl-points li strong { color: var(--text); }
+
+  /* ─── Contact ───────────────────── */
+  #contact { padding: 100px 0; background: var(--surface); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  .contact-blurb { font-size: 16px; color: var(--muted); line-height: 1.9; margin-bottom: 32px; }
+  .contact-links { display: flex; flex-direction: column; gap: 16px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px 24px; text-decoration: none;
+    transition: all .25s;
+  }
+  .contact-link:hover { border-color: var(--accent); transform: translateX(4px); }
+  .cl-icon { font-size: 22px; }
+  .cl-label { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .cl-val { font-size: 14px; color: var(--text); font-weight: 500; }
+  .available-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--green);
+    background: rgba(0,255,159,.08); border: 1px solid rgba(0,255,159,.2);
+    border-radius: 30px; padding: 8px 20px; margin-bottom: 24px;
+  }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:.6} }
+
+  /* ─── Footer ────────────────────── */
+  footer {
+    padding: 32px 40px; text-align: center;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  footer span { color: var(--accent); }
+
+  /* ─── Animations ─────────────────── */
+  .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .terminal { display: none; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .project-card.featured { grid-column: span 1; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+    .skills-layout { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .container { padding: 0 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- ─── NAV ─────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">// syed_mashaam.portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────────── -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div>
+        <div class="tag">Embedded Systems · IoT · RTOS · Hardware</div>
+        <h1>Syed S.<br/><span>Mashaam</span></h1>
+        <p class="hero-sub">
+          <strong>Senior Embedded Systems Engineer</strong> with 4+ years shipping production firmware
+          for enterprise clients including <strong>Schneider Electric</strong>, <strong>Yamaha</strong>,
+          <strong>Panasonic</strong>, and <strong>Urban Company</strong>.
+          I build constrained hardware that does surprisingly sophisticated things — reliably, securely, and at scale.
+        </p>
+        <div class="btn-group">
+          <a href="#projects" class="btn btn-primary">View Projects ↓</a>
+          <a href="#contact" class="btn btn-outline">Get In Touch</a>
+        </div>
+      </div>
+
+      <!-- Terminal card -->
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="dot dot-r"></div>
+          <div class="dot dot-y"></div>
+          <div class="dot dot-g"></div>
+          <span class="terminal-title">~/shigarf$ idf.py info</span>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">$ </span><span class="t-cmd">idf.py info --engineer</span></div>
+          <br/>
+          <div><span class="t-key">name</span>      <span class="t-val">: Syed S. Mashaam</span></div>
+          <div><span class="t-key">role</span>      <span class="t-val">: Embedded Systems Eng</span></div>
+          <div><span class="t-key">yoe</span>       <span class="t-val">: 4 years</span></div>
+          <div><span class="t-key">mcu</span>       <span class="t-val">: ESP32-S3 (primary)</span></div>
+          <div><span class="t-key">rtos</span>      <span class="t-val">: FreeRTOS</span></div>
+          <div><span class="t-key">cloud</span>     <span class="t-val">: Azure IoT · AWS IoT</span></div>
+          <div><span class="t-key">radio</span>     <span class="t-val">: BLE 5.0 · MQTT/TLS</span></div>
+          <div><span class="t-key">lang</span>      <span class="t-val">: C · C++ · Python</span></div>
+          <br/>
+          <div><span class="t-prompt">$ </span><span class="t-cmd">cat status.txt</span></div>
+          <div><span class="t-out">→ open to new opportunities</span></div>
+          <div><span class="t-prompt">$ </span><span class="t-blink"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ─────────────────────────────────────── -->
+<section>
+  <div class="container">
+    <div class="stats-bar fade-in">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-num">4+</span>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">5+</span>
+          <div class="stat-label">Products Shipped</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4</span>
+          <div class="stat-label">Enterprise Clients</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">∞</span>
+          <div class="stat-label">Bugs Debugged at 2 AM</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PROJECTS ──────────────────────────────────── -->
+<section id="projects">
+  <div class="container">
+    <div class="section-head fade-in">
+      <span class="section-label">// 01 · Product Portfolio</span>
+      <h2>What I've <span class="h2-muted">Built</span></h2>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- Featured: Voice Controller -->
+      <div class="project-card featured fade-in">
+        <div class="featured-grid">
+          <div>
+            <div class="card-badge live">● Production</div>
+            <span class="card-icon">🎙️</span>
+            <h3>Voice Controller</h3>
+            <p class="card-desc">
+              An offline-first voice-controlled smart switch on ESP32-S3. On-device neural network listens for a wake word (WakeNet), recognizes custom voice commands (MultiNet), and controls smart switches via both Azure IoT Hub over MQTT and local WebSocket — simultaneously. Gracefully survives cloud outages and re-syncs state on reconnection.
+            </p>
+            <div class="tag-list">
+              <span class="tech-tag">ESP32-S3</span>
+              <span class="tech-tag">ESP-IDF</span>
+              <span class="tech-tag">FreeRTOS</span>
+              <span class="tech-tag">WakeNet</span>
+              <span class="tech-tag">MultiNet</span>
+              <span class="tech-tag">Azure IoT Hub</span>
+              <span class="tech-tag">MQTT/TLS</span>
+              <span class="tech-tag">WebSocket Secure</span>
+              <span class="tech-tag">mDNS</span>
+              <span class="tech-tag">BLE 5.0</span>
+            </div>
+          </div>
+          <div>
+            <div class="feat-detail">
+              <div class="feat-line"><span class="feat-key">MCU</span><span class="feat-val">ESP32-S3 (Xtensa LX7)</span></div>
+              <div class="feat-line"><span class="feat-key">Radio</span><span class="feat-val">Wi-Fi + BLE 5.0</span></div>
+              <div class="feat-line"><span class="feat-key">Cloud</span><span class="feat-val">Azure IoT Hub (DPS)</span></div>
+              <div class="feat-line"><span class="feat-key">Local</span><span class="feat-val">WSS + mDNS discovery</span></div>
+              <div class="feat-line"><span class="feat-key">AI</span><span class="feat-val">On-device neural WakeNet</span></div>
+              <div class="feat-line"><span class="feat-key">Mic</span><span class="feat-val">PDM (I2S) microphone</span></div>
+              <div class="feat-line"><span class="feat-key">Security</span><span class="feat-val">Per-device cert + NVS enc</span></div>
+              <div class="feat-line"><span class="feat-key">Offline</span><span class="feat-val">Local fallback + state sync</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Co-Pilot -->
+      <div class="project-card fade-in">
+        <div class="card-badge">Diagnostic Platform</div>
+        <span class="card-icon">🛠️</span>
+        <h3>Co-Pilot</h3>
+        <p class="card-desc">
+          Brand-agnostic, multi-appliance full-stack diagnostic system. Hardware and firmware designed to interface with diverse appliance protocols for real-time health monitoring — works across manufacturers without custom per-brand integration.
+        </p>
+        <div class="tag-list">
+          <span class="tech-tag">ESP32</span>
+          <span class="tech-tag">FreeRTOS</span>
+          <span class="tech-tag">Multi-protocol</span>
+          <span class="tech-tag">Cloud Backend</span>
+          <span class="tech-tag">Hardware Design</span>
+        </div>
+      </div>
+
+      <!-- Mini Co-Pilot -->
+      <div class="project-card fade-in">
+        <div class="card-badge">Edge Diagnostic</div>
+        <span class="card-icon">⚡</span>
+        <h3>Mini Co-Pilot</h3>
+        <p class="card-desc">
+          Compact, embedded-first variant of the Co-Pilot platform. Optimized for constrained hardware — lower BOM cost, smaller footprint, same diagnostic capability at the edge.
+        </p>
+        <div class="tag-list">
+          <span class="tech-tag">ESP32</span>
+          <span class="tech-tag">ESP-IDF</span>
+          <span class="tech-tag">Edge Analytics</span>
+          <span class="tech-tag">MQTT</span>
+          <span class="tech-tag">Hardware</span>
+        </div>
+      </div>
+
+      <!-- Payment Soundbox -->
+      <div class="project-card fade-in">
+        <div class="card-badge live">● Field Deployed</div>
+        <span class="card-icon">💳</span>
+        <h3>4G/2G Payment Soundbox</h3>
+        <p class="card-desc">
+          Cellular IoT device for real-time payment notifications. Engineered dual-radio (4G → 2G) fallback logic ensuring uninterrupted connectivity for merchants in low-coverage environments. MQTT-based delivery with QoS guarantees and offline queue flushing.
+        </p>
+        <div class="tag-list">
+          <span class="tech-tag">4G/2G Modem</span>
+          <span class="tech-tag">MQTT</span>
+          <span class="tech-tag">QoS</span>
+          <span class="tech-tag">Radio Fallback</span>
+          <span class="tech-tag">FreeRTOS</span>
+        </div>
+      </div>
+
+      <!-- Fatigue Management -->
+      <div class="project-card fade-in">
+        <div class="card-badge">Safety System</div>
+        <span class="card-icon">🚗</span>
+        <h3>Fatigue Management System</h3>
+        <p class="card-desc">
+          Real-time driver alertness detection using sensor fusion and on-device classification algorithms running on a constrained microcontroller. Designed for reliability in automotive environments.
+        </p>
+        <div class="tag-list">
+          <span class="tech-tag">Sensor Fusion</span>
+          <span class="tech-tag">Real-time</span>
+          <span class="tech-tag">MCU</span>
+          <span class="tech-tag">Python (ML)</span>
+          <span class="tech-tag">Safety Critical</span>
+        </div>
+      </div>
+
+      <!-- OBD2 -->
+      <div class="project-card fade-in">
+        <div class="card-badge">Open Source</div>
+        <span class="card-icon">🔌</span>
+        <h3>OBD2 K-line Reader</h3>
+        <p class="card-desc">
+          ISO9141 / ISO14230 K-line protocol implementation for ESP32 and Arduino. Enables real-time ECU data extraction for custom automotive telemetry and diagnostics. Open source on GitHub.
+        </p>
+        <div class="tag-list">
+          <span class="tech-tag">C++</span>
+          <span class="tech-tag">ESP32</span>
+          <span class="tech-tag">ISO9141</span>
+          <span class="tech-tag">ISO14230</span>
+          <span class="tech-tag">OBD2</span>
+          <span class="tech-tag">Automotive</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ─── SKILLS ────────────────────────────────────── -->
+<section id="skills">
+  <div class="container">
+    <div class="section-head fade-in">
+      <span class="section-label">// 02 · Technical Stack</span>
+      <h2>Skills &amp; <span class="h2-muted">Expertise</span></h2>
+    </div>
+    <div class="skills-layout">
+      <div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Languages</div>
+          <div class="skill-item"><span class="skill-name">C</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:96%"></div></div><span class="skill-pct">96%</span></div>
+          <div class="skill-item"><span class="skill-name">C++</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div><span class="skill-pct">80%</span></div>
+          <div class="skill-item"><span class="skill-name">Python</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div><span class="skill-pct">70%</span></div>
+          <div class="skill-item"><span class="skill-name">Bash/Shell</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:65%"></div></div><span class="skill-pct">65%</span></div>
+        </div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Firmware & RTOS</div>
+          <div class="skill-item"><span class="skill-name">ESP-IDF</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:95%"></div></div><span class="skill-pct">95%</span></div>
+          <div class="skill-item"><span class="skill-name">FreeRTOS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:90%"></div></div><span class="skill-pct">90%</span></div>
+          <div class="skill-item"><span class="skill-name">Hardware Design</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%"></div></div><span class="skill-pct">78%</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Cloud & Connectivity</div>
+          <div class="skill-item"><span class="skill-name">MQTT / TLS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:92%"></div></div><span class="skill-pct">92%</span></div>
+          <div class="skill-item"><span class="skill-name">Azure IoT Hub</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%"></div></div><span class="skill-pct">85%</span></div>
+          <div class="skill-item"><span class="skill-name">AWS IoT Core</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div><span class="skill-pct">75%</span></div>
+          <div class="skill-item"><span class="skill-name">BLE 5.0</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%"></div></div><span class="skill-pct">85%</span></div>
+        </div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Security & Edge AI</div>
+          <div class="skill-item"><span class="skill-name">Secure Boot/NVS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:82%"></div></div><span class="skill-pct">82%</span></div>
+          <div class="skill-item"><span class="skill-name">On-device ML</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div><span class="skill-pct">70%</span></div>
+          <div class="skill-item"><span class="skill-name">Cert Lifecycle</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div><span class="skill-pct">80%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── EXPERIENCE ────────────────────────────────── -->
+<section id="experience">
+  <div class="container">
+    <div class="section-head fade-in">
+      <span class="section-label">// 03 · Work History</span>
+      <h2>Experience &amp; <span class="h2-muted">Education</span></h2>
+    </div>
+    <div class="timeline">
+      <div class="tl-item fade-in">
+        <div class="tl-dot"></div>
+        <div class="tl-date">2021 — PRESENT</div>
+        <div class="tl-role">Senior Embedded Systems Engineer</div>
+        <div class="tl-company">Azoox Technologies Pvt. Ltd. · India</div>
+        <div class="tl-clients">
+          <span class="client-tag">Schneider Electric</span>
+          <span class="client-tag">Yamaha</span>
+          <span class="client-tag">Panasonic</span>
+          <span class="client-tag">Urban Company</span>
+        </div>
+        <ul class="tl-points">
+          <li>Designed and shipped production firmware for <strong>5+ IoT products</strong> across smart home, industrial, and automotive verticals.</li>
+          <li>Architected <strong>offline-first FreeRTOS task systems</strong> using event-driven state machines, task pools, event groups, and inter-task queues for deterministic behavior.</li>
+          <li>Implemented <strong>production-grade security</strong>: per-device certificate provisioning, NVS encryption, TLS 1.2/1.3, and Secure Boot on ESP32.</li>
+          <li>Integrated <strong>on-device neural networks</strong> (WakeNet, MultiNet) for edge AI voice control — zero cloud dependency in the audio path.</li>
+          <li>Built robust <strong>cellular IoT fallback logic</strong> (4G → 2G) ensuring continuous connectivity in challenging field environments.</li>
+          <li>Collaborated directly with client engineering teams to translate product requirements into firmware specs and hardware designs.</li>
+        </ul>
+      </div>
+      <div class="tl-item fade-in">
+        <div class="tl-dot" style="background:var(--accent2); box-shadow: 0 0 12px var(--accent2);"></div>
+        <div class="tl-date">GRADUATED 2022</div>
+        <div class="tl-role">B.Tech. Electrical Engineering — CGPA 8.11 / 10.0</div>
+        <div class="tl-company">Maulana Azad College of Engineering & Technology · Aryabhatta Knowledge University</div>
+        <ul class="tl-points">
+          <li>Specialized in electronics and control systems with a focus on embedded architecture.</li>
+          <li>Foundation in digital design, signal processing, and microcontroller programming.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CONTACT ───────────────────────────────────── -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="fade-in">
+        <span class="section-label">// 04 · Get In Touch</span>
+        <h2>Let's <span class="h2-muted">Connect</span></h2>
+        <br/>
+        <div class="available-badge">
+          <div class="pulse"></div>
+          Open to new opportunities
+        </div>
+        <p class="contact-blurb">
+          I'm looking for my next challenge in embedded systems, IoT infrastructure, or hardware-software co-design.
+          Whether you're building a product, scaling an IoT fleet, or hiring for a senior firmware role — let's talk.
+        </p>
+      </div>
+      <div class="contact-links fade-in">
+        <a href="mailto:shigarfmashaam2@gmail.com" class="contact-link">
+          <span class="cl-icon">✉️</span>
+          <div><div class="cl-label">Email</div><div class="cl-val">shigarfmashaam2@gmail.com</div></div>
+        </a>
+        <a href="https://www.linkedin.com/in/shigarf-mashaam" target="_blank" class="contact-link">
+          <span class="cl-icon">💼</span>
+          <div><div class="cl-label">LinkedIn</div><div class="cl-val">linkedin.com/in/shigarf-mashaam</div></div>
+        </a>
+        <a href="https://github.com/shigarf" target="_blank" class="contact-link">
+          <span class="cl-icon">⌨️</span>
+          <div><div class="cl-label">GitHub</div><div class="cl-val">github.com/shigarf</div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ────────────────────────────────────── -->
+<footer>
+  <p>Built by <span>Syed S. Mashaam</span> — where hardware meets firmware meets cloud.</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
