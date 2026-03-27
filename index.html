@@ -14,6 +14,7 @@
     --accent:    #00D4FF;
     --accent2:   #FF6B35;
     --green:     #00FF9F;
+    --copper:    #C17F3C;
     --text:      #E2EAF4;
     --muted:     #6B8299;
     --mono:      'Space Mono', monospace;
@@ -38,13 +39,14 @@
     pointer-events: none; z-index: 0; opacity: .4;
   }
 
-  /* ─── Glowing grid ──────────────── */
+  /* ─── PCB-style grid with via dots ─── */
   .grid-bg {
     position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background-image:
-      linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
-    background-size: 48px 48px;
+      radial-gradient(circle, rgba(0,212,255,.18) 1.5px, transparent 1.5px),
+      linear-gradient(rgba(0,212,255,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,.025) 1px, transparent 1px);
+    background-size: 48px 48px, 48px 48px, 48px 48px;
   }
 
   /* ─── Nav ───────────────────────── */
@@ -77,6 +79,11 @@
     min-height: 100vh;
     display: flex; align-items: center;
     padding-top: 80px;
+    position: relative; overflow: hidden;
+  }
+  .pcb-deco {
+    position: absolute; bottom: 40px; left: -10px;
+    opacity: 0.12; pointer-events: none; z-index: 0;
   }
   .hero-inner {
     display: grid; grid-template-columns: 1fr 420px; gap: 80px; align-items: center;
@@ -211,7 +218,12 @@
   }
   .card-badge.live { color: var(--green); background: rgba(0,255,159,.1); border-color: rgba(0,255,159,.25); }
   .card-icon {
-    font-size: 32px; margin-bottom: 14px; display: block;
+    font-size: 26px; margin-bottom: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(193,127,60,.06);
+    border: 1px solid rgba(193,127,60,.22);
+    box-shadow: 0 0 10px rgba(193,127,60,.08);
   }
   h3 {
     font-size: 20px; font-weight: 700; margin-bottom: 10px;
@@ -233,29 +245,64 @@
   }
   .feat-line { display: flex; gap: 8px; }
   .feat-key { color: var(--accent); min-width: 80px; }
+  .feat-key.hw { color: var(--copper); }
   .feat-val { color: var(--text); }
+
+  /* ─── PCB chamfer on non-featured cards ─── */
+  .project-card:not(.featured)::after {
+    content: '';
+    position: absolute; top: -1px; right: -1px;
+    border-style: solid;
+    border-width: 0 22px 22px 0;
+    border-color: transparent var(--bg) transparent transparent;
+    pointer-events: none; z-index: 2;
+  }
+  .project-card:not(.featured):hover::after {
+    border-color: transparent var(--bg) transparent transparent;
+  }
 
   /* ─── Skills ────────────────────── */
   #skills { padding: 100px 0; background: var(--surface); }
-  .skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-  .skill-group { margin-bottom: 36px; }
+  .skills-sub-label {
+    font-family: var(--mono); font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 14px; margin-bottom: 28px;
+  }
+  .skills-sub-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .skills-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 56px; }
+  .skill-group { margin-bottom: 28px; }
   .skill-group-title {
     font-family: var(--mono); font-size: 11px; color: var(--accent);
-    letter-spacing: .12em; text-transform: uppercase; margin-bottom: 16px;
+    letter-spacing: .12em; text-transform: uppercase; margin-bottom: 14px;
     padding-bottom: 8px; border-bottom: 1px solid var(--border);
   }
-  .skill-item { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .skill-name { font-size: 13px; width: 140px; flex-shrink: 0; color: var(--text); }
-  .skill-bar-bg {
-    flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+  .skill-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-badge {
+    font-family: var(--mono); font-size: 11px; color: var(--text);
+    background: rgba(255,255,255,.03); border: 1px solid var(--border);
+    border-left: 2px solid var(--accent2);
+    border-radius: 3px; padding: 5px 12px; letter-spacing: .02em;
   }
-  .skill-bar-fill {
-    height: 100%; border-radius: 2px;
-    background: linear-gradient(90deg, var(--accent), var(--accent2));
-    animation: fillBar .8s ease both;
+  .skill-badge.fw   { border-left-color: var(--copper); }
+  .skill-badge.cloud{ border-left-color: var(--accent); }
+  .skill-badge.sec  { border-left-color: var(--green); }
+  .skill-badge.proto{ border-left-color: var(--muted); }
+
+  /* ─── Expertise cards ───────────── */
+  .expertise-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
   }
-  @keyframes fillBar { from { width: 0 !important; } }
-  .skill-pct { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 36px; text-align: right; }
+  .exp-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px 22px;
+    transition: border-color .25s, transform .25s;
+  }
+  .exp-card:hover { border-color: rgba(0,212,255,.28); transform: translateY(-3px); }
+  .exp-card.hw-card { border-color: rgba(193,127,60,.2); }
+  .exp-card.hw-card:hover { border-color: rgba(193,127,60,.45); }
+  .exp-icon { font-size: 22px; margin-bottom: 12px; display: block; }
+  .exp-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .exp-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
 
   /* ─── Experience ────────────────── */
   #experience { padding: 100px 0; }
@@ -341,7 +388,8 @@
     .project-card.featured { grid-column: span 1; }
     .featured-grid { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: repeat(2,1fr); }
-    .skills-layout { grid-template-columns: 1fr; }
+    .skills-cols { grid-template-columns: 1fr; }
+    .expertise-grid { grid-template-columns: repeat(2, 1fr); }
     .contact-grid { grid-template-columns: 1fr; }
     .container { padding: 0 24px; }
   }
@@ -363,6 +411,42 @@
 
 <!-- ─── HERO ─────────────────────────────────────── -->
 <section id="hero">
+
+  <!-- PCB trace decoration -->
+  <div class="pcb-deco" aria-hidden="true">
+    <svg width="380" height="300" viewBox="0 0 380 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- IC package outline (U1) -->
+      <rect x="130" y="90" width="110" height="120" rx="3" stroke="#C17F3C" stroke-width="1.5"/>
+      <text x="172" y="156" font-family="monospace" font-size="12" fill="#C17F3C">U1</text>
+      <!-- Left-side pins -->
+      <line x1="60" y1="112" x2="130" y2="112" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="60" y1="134" x2="130" y2="134" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="60" y1="156" x2="130" y2="156" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="60" y1="178" x2="130" y2="178" stroke="#C17F3C" stroke-width="1.5"/>
+      <!-- Pin pads (left) -->
+      <rect x="48" y="108" width="12" height="8" rx="1" fill="#C17F3C"/>
+      <rect x="48" y="130" width="12" height="8" rx="1" fill="#C17F3C"/>
+      <rect x="48" y="152" width="12" height="8" rx="1" fill="#C17F3C"/>
+      <rect x="48" y="174" width="12" height="8" rx="1" fill="#C17F3C"/>
+      <!-- Right-side traces to vias -->
+      <line x1="240" y1="112" x2="310" y2="112" stroke="#00D4FF" stroke-width="1.5"/>
+      <polyline points="310,112 310,55 360,55" stroke="#00D4FF" stroke-width="1.5"/>
+      <line x1="240" y1="156" x2="330" y2="156" stroke="#00D4FF" stroke-width="1.5"/>
+      <polyline points="330,156 330,245 360,245" stroke="#00D4FF" stroke-width="1.5"/>
+      <!-- Via holes (right) -->
+      <circle cx="360" cy="55"  r="6" stroke="#00D4FF" stroke-width="1.5"/>
+      <circle cx="360" cy="55"  r="2.5" fill="#00D4FF"/>
+      <circle cx="360" cy="245" r="6" stroke="#00D4FF" stroke-width="1.5"/>
+      <circle cx="360" cy="245" r="2.5" fill="#00D4FF"/>
+      <!-- Ground symbol (bottom-left) -->
+      <line x1="48" y1="178" x2="20" y2="178" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="20" y1="178" x2="20" y2="188" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="12" y1="188" x2="28" y2="188" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="15" y1="193" x2="25" y2="193" stroke="#C17F3C" stroke-width="1.5"/>
+      <line x1="18" y1="198" x2="22" y2="198" stroke="#C17F3C" stroke-width="1.5"/>
+    </svg>
+  </div>
+
   <div class="container">
     <div class="hero-inner">
       <div>
@@ -470,13 +554,13 @@
           </div>
           <div>
             <div class="feat-detail">
-              <div class="feat-line"><span class="feat-key">MCU</span><span class="feat-val">ESP32-S3 (Xtensa LX7)</span></div>
-              <div class="feat-line"><span class="feat-key">Radio</span><span class="feat-val">Wi-Fi + BLE 5.0</span></div>
+              <div class="feat-line"><span class="feat-key hw">MCU</span><span class="feat-val">ESP32-S3 (Xtensa LX7)</span></div>
+              <div class="feat-line"><span class="feat-key hw">Radio</span><span class="feat-val">Wi-Fi + BLE 5.0</span></div>
               <div class="feat-line"><span class="feat-key">Cloud</span><span class="feat-val">Azure IoT Hub (DPS)</span></div>
               <div class="feat-line"><span class="feat-key">Local</span><span class="feat-val">WSS + mDNS discovery</span></div>
               <div class="feat-line"><span class="feat-key">AI</span><span class="feat-val">On-device neural WakeNet</span></div>
-              <div class="feat-line"><span class="feat-key">Mic</span><span class="feat-val">PDM (I2S) microphone</span></div>
-              <div class="feat-line"><span class="feat-key">Security</span><span class="feat-val">Per-device cert + NVS enc</span></div>
+              <div class="feat-line"><span class="feat-key hw">Mic</span><span class="feat-val">PDM (I2S) microphone</span></div>
+              <div class="feat-line"><span class="feat-key hw">Security</span><span class="feat-val">Per-device cert + NVS enc</span></div>
               <div class="feat-line"><span class="feat-key">Offline</span><span class="feat-val">Local fallback + state sync</span></div>
             </div>
           </div>
@@ -580,38 +664,125 @@
       <span class="section-label">// 02 · Technical Stack</span>
       <h2>Skills &amp; <span class="h2-muted">Expertise</span></h2>
     </div>
-    <div class="skills-layout">
+
+    <!-- Part 1: Skills -->
+    <div class="skills-sub-label fade-in">Skills</div>
+    <div class="skills-cols">
       <div>
         <div class="skill-group fade-in">
           <div class="skill-group-title">Languages</div>
-          <div class="skill-item"><span class="skill-name">C</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:96%"></div></div><span class="skill-pct">96%</span></div>
-          <div class="skill-item"><span class="skill-name">C++</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div><span class="skill-pct">80%</span></div>
-          <div class="skill-item"><span class="skill-name">Python</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div><span class="skill-pct">70%</span></div>
-          <div class="skill-item"><span class="skill-name">Bash/Shell</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:65%"></div></div><span class="skill-pct">65%</span></div>
+          <div class="skill-badges">
+            <span class="skill-badge">C</span>
+            <span class="skill-badge">C++</span>
+            <span class="skill-badge">Python</span>
+            <span class="skill-badge">Bash / Shell</span>
+            <span class="skill-badge">PowerShell</span>
+          </div>
         </div>
         <div class="skill-group fade-in">
-          <div class="skill-group-title">Firmware & RTOS</div>
-          <div class="skill-item"><span class="skill-name">ESP-IDF</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:95%"></div></div><span class="skill-pct">95%</span></div>
-          <div class="skill-item"><span class="skill-name">FreeRTOS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:90%"></div></div><span class="skill-pct">90%</span></div>
-          <div class="skill-item"><span class="skill-name">Hardware Design</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%"></div></div><span class="skill-pct">78%</span></div>
+          <div class="skill-group-title">Firmware &amp; RTOS</div>
+          <div class="skill-badges">
+            <span class="skill-badge fw">ESP-IDF</span>
+            <span class="skill-badge fw">FreeRTOS</span>
+            <span class="skill-badge fw">ESP32-S3</span>
+            <span class="skill-badge fw">Arduino</span>
+            <span class="skill-badge fw">NVS / Partitions</span>
+          </div>
+        </div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Hardware Design</div>
+          <div class="skill-badges">
+            <span class="skill-badge fw">Schematic Capture</span>
+            <span class="skill-badge fw">PCB Layout</span>
+            <span class="skill-badge fw">BOM Design</span>
+            <span class="skill-badge fw">Hardware Bring-up</span>
+            <span class="skill-badge fw">Circuit Debug</span>
+            <span class="skill-badge fw">GPIO / Peripherals</span>
+          </div>
         </div>
       </div>
       <div>
         <div class="skill-group fade-in">
-          <div class="skill-group-title">Cloud & Connectivity</div>
-          <div class="skill-item"><span class="skill-name">MQTT / TLS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:92%"></div></div><span class="skill-pct">92%</span></div>
-          <div class="skill-item"><span class="skill-name">Azure IoT Hub</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%"></div></div><span class="skill-pct">85%</span></div>
-          <div class="skill-item"><span class="skill-name">AWS IoT Core</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:75%"></div></div><span class="skill-pct">75%</span></div>
-          <div class="skill-item"><span class="skill-name">BLE 5.0</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%"></div></div><span class="skill-pct">85%</span></div>
+          <div class="skill-group-title">Cloud &amp; IoT</div>
+          <div class="skill-badges">
+            <span class="skill-badge cloud">Azure IoT Hub</span>
+            <span class="skill-badge cloud">Azure DPS</span>
+            <span class="skill-badge cloud">AWS IoT Core</span>
+            <span class="skill-badge cloud">Mosquitto MQTT</span>
+            <span class="skill-badge cloud">Git / GitHub</span>
+          </div>
         </div>
         <div class="skill-group fade-in">
-          <div class="skill-group-title">Security & Edge AI</div>
-          <div class="skill-item"><span class="skill-name">Secure Boot/NVS</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:82%"></div></div><span class="skill-pct">82%</span></div>
-          <div class="skill-item"><span class="skill-name">On-device ML</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div><span class="skill-pct">70%</span></div>
-          <div class="skill-item"><span class="skill-name">Cert Lifecycle</span><div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div><span class="skill-pct">80%</span></div>
+          <div class="skill-group-title">Security</div>
+          <div class="skill-badges">
+            <span class="skill-badge sec">Secure Boot</span>
+            <span class="skill-badge sec">NVS Encryption</span>
+            <span class="skill-badge sec">TLS 1.2 / 1.3</span>
+            <span class="skill-badge sec">Per-device Certs</span>
+            <span class="skill-badge sec">mTLS</span>
+          </div>
+        </div>
+        <div class="skill-group fade-in">
+          <div class="skill-group-title">Protocols &amp; Comms</div>
+          <div class="skill-badges">
+            <span class="skill-badge proto">BLE 5.0</span>
+            <span class="skill-badge proto">MQTT / TLS</span>
+            <span class="skill-badge proto">WebSocket Secure</span>
+            <span class="skill-badge proto">mDNS</span>
+            <span class="skill-badge proto">HTTP / HTTPS</span>
+            <span class="skill-badge proto">ISO 9141</span>
+            <span class="skill-badge proto">K-Line</span>
+            <span class="skill-badge proto">4G / 2G LTE</span>
+          </div>
         </div>
       </div>
     </div>
+
+    <!-- Part 2: Expertise -->
+    <div class="skills-sub-label fade-in">Expertise</div>
+    <div class="expertise-grid">
+      <div class="exp-card fade-in">
+        <span class="exp-icon">⚙️</span>
+        <div class="exp-title">Firmware Architecture</div>
+        <div class="exp-desc">Event-driven task design in FreeRTOS — task pools, state machines, event groups, and deterministic inter-task comms.</div>
+      </div>
+      <div class="exp-card fade-in">
+        <span class="exp-icon">⏱</span>
+        <div class="exp-title">Real-Time Systems</div>
+        <div class="exp-desc">Hard real-time on constrained MCUs — task scheduling, priority management, stack profiling, and worst-case latency analysis.</div>
+      </div>
+      <div class="exp-card hw-card fade-in">
+        <span class="exp-icon">🔲</span>
+        <div class="exp-title">PCB &amp; Hardware Design</div>
+        <div class="exp-desc">Full PCB lifecycle: schematic capture, layout, BOM, bring-up, and debug. Hardware designed to be firmware-friendly from day zero.</div>
+      </div>
+      <div class="exp-card hw-card fade-in">
+        <span class="exp-icon">🔗</span>
+        <div class="exp-title">HW–SW Co-design</div>
+        <div class="exp-desc">Translating hardware constraints into firmware decisions — GPIO mapping, peripheral init, driver design, and DMA configuration.</div>
+      </div>
+      <div class="exp-card fade-in">
+        <span class="exp-icon">☁️</span>
+        <div class="exp-title">IoT Architecture</div>
+        <div class="exp-desc">Fleet-scale provisioning, cloud integration, offline-first resilience, and OTA update pipelines for production IoT devices.</div>
+      </div>
+      <div class="exp-card fade-in">
+        <span class="exp-icon">🧠</span>
+        <div class="exp-title">Edge AI</div>
+        <div class="exp-desc">On-device neural networks (WakeNet / MultiNet) on ESP32-S3 — voice recognition with zero cloud dependency in the inference path.</div>
+      </div>
+      <div class="exp-card fade-in">
+        <span class="exp-icon">🔒</span>
+        <div class="exp-title">Embedded Security</div>
+        <div class="exp-desc">Per-device certificate provisioning, NVS encryption, Secure Boot chain, TLS 1.2/1.3, and mTLS for MQTT at scale.</div>
+      </div>
+      <div class="exp-card fade-in">
+        <span class="exp-icon">📡</span>
+        <div class="exp-title">Protocol Engineering</div>
+        <div class="exp-desc">BLE GATT, MQTT/TLS, WebSocket Secure, mDNS, ISO 9141, K-Line, and HTTP/HTTPS — implemented on bare-metal from spec.</div>
+      </div>
+    </div>
+
   </div>
 </section>
 
@@ -645,12 +816,13 @@
       </div>
       <div class="tl-item fade-in">
         <div class="tl-dot" style="background:var(--accent2); box-shadow: 0 0 12px var(--accent2);"></div>
-        <div class="tl-date">GRADUATED 2022</div>
-        <div class="tl-role">B.Tech. Electrical Engineering — CGPA 8.11 / 10.0</div>
+        <div class="tl-date">GRADUATED- SPRING OF 2022</div>
+        <div class="tl-role">B.Tech. Electrical & Electronics Engineering — CGPA 8.11 / 10.0</div>
         <div class="tl-company">Maulana Azad College of Engineering & Technology · Aryabhatta Knowledge University</div>
         <ul class="tl-points">
           <li>Specialized in electronics and control systems with a focus on embedded architecture.</li>
           <li>Foundation in digital design, signal processing, and microcontroller programming.</li>
+          <li>Developed 2-Wheeler Safety Systems for smart transportation and rider safety.</li>
         </ul>
       </div>
     </div>
